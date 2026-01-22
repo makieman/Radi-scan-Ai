@@ -1,0 +1,5 @@
+{
+  "name": "RadiScan AI",
+  "description": "An AI-assisted radiology platform for TB detection from digital chest X-rays. This application provides role-based access for Radiologists to upload and analyze scans, and for Doctors to view finalized reports.",
+  "requestFramePermissions": []
+}

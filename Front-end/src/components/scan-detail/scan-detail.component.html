@@ -1,0 +1,88 @@
+@if (scan(); as currentScan) {
+<div class="max-w-screen-2xl mx-auto p-8">
+  <button (click)="goBack()" class="mb-6 inline-flex items-center text-brand-primary font-semibold hover:underline">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+    </svg>
+    Back to Dashboard
+  </button>
+
+  <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+    <header class="bg-gray-50 p-6 border-b border-gray-200">
+      <h1 class="text-3xl font-bold text-brand-text">Scan Details for {{ currentScan.patientName }}</h1>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-muted mt-2">
+        <span><strong>Patient ID:</strong> {{ currentScan.patientId }}</span>
+        <span><strong>Age:</strong> {{ currentScan.patientAge }}</span>
+        <span><strong>Gender:</strong> {{ currentScan.patientGender }}</span>
+        <span><strong>Uploaded:</strong> {{ currentScan.uploadDate | date:'medium' }}</span>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 p-8">
+      <!-- Image Viewer -->
+      <div class="lg:col-span-3 bg-gray-900 rounded-xl p-4 flex items-center justify-center">
+        <img [src]="currentScan.imageUrl" alt="Chest X-Ray for {{ currentScan.patientName }}" class="max-w-full max-h-[70vh] object-contain rounded-md">
+      </div>
+
+      <!-- Findings and Report -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- AI Findings -->
+        @if (currentScan.aiFindings) {
+          <div class="bg-teal-50 border-l-4 border-brand-primary p-4 rounded-r-lg">
+            <h2 class="text-lg font-bold text-brand-primary flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+              AI-Assisted Findings
+            </h2>
+            <p class="mt-2 text-brand-text">{{ currentScan.aiFindings }}</p>
+            @if(isRadiologist()) {
+              <p class="text-xs text-brand-muted mt-3">*This is an automated analysis. Final diagnosis is the responsibility of the radiologist.</p>
+            }
+          </div>
+        }
+
+        <!-- Radiologist Report Section -->
+        @if (isRadiologist()) {
+          <div>
+            <h2 class="text-xl font-bold text-brand-text mb-2">Radiologist's Report</h2>
+            @if (isReviewable()) {
+              <textarea [(ngModel)]="reportText" rows="10" class="w-full p-3 border border-gray-300 rounded-md focus:ring-brand-primary focus:border-brand-primary" placeholder="Enter your diagnostic findings here..."></textarea>
+              <div class="mt-4 flex justify-end space-x-3">
+                <button (click)="saveReport(false)" class="px-4 py-2 bg-gray-200 text-brand-text font-semibold rounded-lg hover:bg-gray-300">Save Draft</button>
+                <button (click)="saveReport(true)" class="px-4 py-2 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90">Finalize Report</button>
+              </div>
+            } @else {
+              <div class="p-4 bg-gray-100 rounded-md border border-gray-200">
+                <p class="text-brand-text whitespace-pre-wrap">{{ currentScan.radiologistReport || 'Report has not been written yet.' }}</p>
+                @if (currentScan.reportDate) {
+                  <p class="text-sm text-brand-muted mt-2">Finalized on: {{ currentScan.reportDate | date:'medium' }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Doctor View Section -->
+        @if (isDoctor()) {
+          <div>
+            <h2 class="text-xl font-bold text-brand-text mb-2">Final Report</h2>
+            @if (currentScan.status === 'Completed' && currentScan.radiologistReport) {
+              <div class="p-4 bg-gray-100 rounded-md border border-gray-200 space-y-2">
+                <p class="text-brand-text whitespace-pre-wrap">{{ currentScan.radiologistReport }}</p>
+                <p class="text-sm text-brand-muted pt-2 border-t border-gray-200">
+                  <strong>Report Date:</strong> {{ currentScan.reportDate | date:'fullDate' }}
+                </p>
+              </div>
+            } @else {
+              <p class="text-brand-muted">The final report for this scan is not yet available.</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+} @else {
+  <div class="text-center p-10">
+    <p class="text-xl text-brand-muted">Loading scan details...</p>
+  </div>
+}
